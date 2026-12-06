@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration & Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <form class="box" name="regForm" id="regForm" novalidate>
+        <h3>Registration</h3>
+
+        <div class="lbl-line">
+            <label for="email">Email:</label>
+            <span class="err" id="errEmail"></span>
+        </div>
+        <input type="email" name="email" id="email">
+
+        <div class="lbl-line">
+            <label for="password">Password:</label>
+            <span class="err" id="errPass"></span>
+        </div>
+        <input type="password" name="password" id="password">
+
+        <div class="lbl-line">
+            <label for="repeat">Repeat:</label>
+            <span class="err" id="errRepeat"></span>
+        </div>
+        <input type="password" name="repeat" id="repeat">
+
+        <button type="submit">Sign Up</button>
+    </form>
+
+    <form class="box wide" name="infoForm" id="infoForm" novalidate style="display: none;">
+        <div class="header-line">
+            <span id="helloText">Hello!</span>
+            <a href="#" id="exitLink">exit</a>
+        </div>
+
+        <h3>User info</h3>
+
+        <div class="cols">
+            <div>
+                <div class="lbl-line">
+                    <label for="firstName">First Name:</label>
+                    <span class="err" id="errFirst"></span>
+                </div>
+                <input type="text" name="firstName" id="firstName">
+
+                <div class="lbl-line">
+                    <label for="birthYear">Year of birth:</label>
+                    <span class="err" id="errYear"></span>
+                </div>
+                <input type="number" name="birthYear" id="birthYear">
+
+                <div class="lbl-line">
+                    <label for="phone">Phone number:</label>
+                    <span class="err" id="errPhone"></span>
+                </div>
+                <input type="text" name="phone" id="phone">
+            </div>
+
+            <div>
+                <div class="lbl-line">
+                    <label for="lastName">Last Name:</label>
+                    <span class="err" id="errLast"></span>
+                </div>
+                <input type="text" name="lastName" id="lastName">
+
+                <div class="lbl-line">
+                    <label for="gender">Gender:</label>
+                    <span class="err" id="errGender"></span>
+                </div>
+                <select name="gender" id="gender">
+                    <option value="male">male</option>
+                    <option value="female">female</option>
+                </select>
+
+                <div class="lbl-line">
+                    <label for="skype">Skype:</label>
+                    <span class="err" id="errSkype"></span>
+                </div>
+                <input type="text" name="skype" id="skype">
+            </div>
+        </div>
+
+        <button type="submit">Save</button>
+        <p id="statusMsg"></p>
+    </form>
+
+    <script>
+        const regForm = document.forms.regForm;
+        const infoForm = document.forms.infoForm;
+
+        function showProfile() {
+            const savedEmail = localStorage.getItem("userEmail");
+            if (!savedEmail) {
+                showRegistration();
+                return;
+            }
+
+            regForm.style.display = "none";
+            infoForm.style.display = "block";
+            document.getElementById("helloText").textContent = "Hello, " + savedEmail + "!";
+
+            if (localStorage.getItem("firstName")) {
+                infoForm.firstName.value = localStorage.getItem("firstName");
+                infoForm.lastName.value = localStorage.getItem("lastName") || "";
+                infoForm.birthYear.value = localStorage.getItem("birthYear") || "";
+                infoForm.gender.value = localStorage.getItem("gender") || "male";
+                infoForm.phone.value = localStorage.getItem("phone") || "";
+                infoForm.skype.value = localStorage.getItem("skype") || "";
+            }
+        }
+
+        function showRegistration() {
+            infoForm.style.display = "none";
+            regForm.style.display = "block";
+        }
+
+        if (localStorage.getItem("userEmail")) {
+            showProfile();
+        } else {
+            showRegistration();
+        }
+
+        regForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            document.getElementById("errEmail").textContent = "";
+            document.getElementById("errPass").textContent = "";
+            document.getElementById("errRepeat").textContent = "";
+
+            const email = regForm.email.value.trim();
+            const pass = regForm.password.value;
+            const repeat = regForm.repeat.value;
+
+            let ok = true;
+
+            const emailPattern = /^[a-zA-Z._-]{3,}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailPattern.test(email)) {
+                document.getElementById("errEmail").textContent = "Wrong email address";
+                ok = false;
+            }
+
+            if (pass.length < 6 || !/[a-z]/.test(pass) || !/[A-Z]/.test(pass) || !/[0-9]/.test(pass)) {
+                document.getElementById("errPass").textContent = "Invalid password";
+                ok = false;
+            }
+
+            if (repeat === "" || pass !== repeat) {
+                document.getElementById("errRepeat").textContent = "Passwords must match";
+                ok = false;
+            }
+
+            if (ok) {
+                localStorage.setItem("userEmail", email);
+                localStorage.setItem("userPassword", pass);
+                regForm.reset();
+                showProfile();
+            }
+        });
+
+        document.getElementById("exitLink").addEventListener("click", function (e) {
+            e.preventDefault();
+            localStorage.clear();
+            infoForm.reset();
+            document.getElementById("statusMsg").textContent = "";
+            showRegistration();
+        });
+
+        infoForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            if (!localStorage.getItem("userEmail")) {
+                showRegistration();
+                return;
+            }
+
+            document.getElementById("errFirst").textContent = "";
+            document.getElementById("errLast").textContent = "";
+            document.getElementById("errYear").textContent = "";
+            document.getElementById("errGender").textContent = "";
+            document.getElementById("errPhone").textContent = "";
+            document.getElementById("errSkype").textContent = "";
+            document.getElementById("statusMsg").textContent = "";
+
+            const firstName = infoForm.firstName.value.trim();
+            const lastName = infoForm.lastName.value.trim();
+            const birthYear = infoForm.birthYear.value.trim();
+            const gender = infoForm.gender.value;
+            const phone = infoForm.phone.value.trim();
+            const skype = infoForm.skype.value.trim();
+
+            let ok = true;
+            const lettersOnly = /^[a-zA-Zа-яА-ЯёЁіІїЇєЄґҐ]+$/;
+
+            if (firstName === "" || firstName.length > 20 || !lettersOnly.test(firstName)) {
+                document.getElementById("errFirst").textContent = "Wrong first name";
+                ok = false;
+            }
+
+            if (lastName === "" || lastName.length > 20 || !lettersOnly.test(lastName)) {
+                document.getElementById("errLast").textContent = "Wrong last name";
+                ok = false;
+            }
+
+            const currentYear = new Date().getFullYear();
+            const yearNumber = parseInt(birthYear, 10);
+            if (birthYear === "" || isNaN(yearNumber) || yearNumber < 1900 || yearNumber > currentYear) {
+                document.getElementById("errYear").textContent = "1900 - " + currentYear;
+                ok = false;
+            }
+
+            if (gender !== "male" && gender !== "female") {
+                document.getElementById("errGender").textContent = "Select gender";
+                ok = false;
+            }
+
+            if (phone !== "") {
+                const phoneChars = /^[0-9 ()-]+$/.test(phone);
+                const digits = phone.replace(/\D/g, "");
+                if (!phoneChars || digits.length < 10 || digits.length > 12) {
+                    document.getElementById("errPhone").textContent = "10-12 digits";
+                    ok = false;
+                }
+            }
+
+            if (skype !== "") {
+                if (!/^[a-zA-Z0-9.-]+$/.test(skype)) {
+                    document.getElementById("errSkype").textContent = "Wrong skype";
+                    ok = false;
+                }
+            }
+
+            if (ok) {
+                localStorage.setItem("firstName", firstName);
+                localStorage.setItem("lastName", lastName);
+                localStorage.setItem("birthYear", birthYear);
+                localStorage.setItem("gender", gender);
+                localStorage.setItem("phone", phone);
+                localStorage.setItem("skype", skype);
+                document.getElementById("statusMsg").textContent = "Saved!";
+            }
+        });
+    </script>
+</body>
+
+</html>
